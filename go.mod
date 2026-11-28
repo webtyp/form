@@ -11,7 +11,7 @@ require (
 	webtyp.com/input v0.2.4
 	webtyp.com/lang v0.1.22
 	webtyp.com/model v0.2.27
-	webtyp.com/widget v0.6.52
+	webtyp.com/widget v0.6.53
 )
 
 require (
