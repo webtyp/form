@@ -3,14 +3,14 @@ module webtyp.com/form
 go 1.26.8
 
 require (
-	webtyp.com/components v0.8.84
+	webtyp.com/components v0.8.85
 	webtyp.com/country v0.0.2
 	webtyp.com/css v0.4.37
 	webtyp.com/dom v0.13.34
 	webtyp.com/fmt v1.0.5
 	webtyp.com/input v0.2.4
 	webtyp.com/lang v0.1.24
-	webtyp.com/model v0.2.27
+	webtyp.com/model v0.2.29
 	webtyp.com/widget v0.6.58
 )
 
