@@ -5,7 +5,7 @@ go 1.26.8
 require (
 	webtyp.com/components v0.8.84
 	webtyp.com/country v0.0.2
-	webtyp.com/css v0.4.36
+	webtyp.com/css v0.4.37
 	webtyp.com/dom v0.13.34
 	webtyp.com/fmt v1.0.5
 	webtyp.com/input v0.2.4
