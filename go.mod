@@ -10,7 +10,7 @@ require (
 	webtyp.com/fmt v1.0.5
 	webtyp.com/input v0.2.4
 	webtyp.com/lang v0.1.24
-	webtyp.com/model v0.2.29
+	webtyp.com/model v0.2.30
 	webtyp.com/widget v0.6.59
 	webtyp.com/widgetstyle v0.0.2
 )
