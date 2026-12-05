@@ -5,7 +5,7 @@ package form
 import (
 	"webtyp.com/css"
 	"webtyp.com/widget"
-	"webtyp.com/widget/style"
+	"webtyp.com/widgetstyle"
 )
 
 // RenderCSS returns the standard form fieldset stylesheet.
@@ -17,17 +17,17 @@ func (f *Form) RenderCSS() *css.Stylesheet {
 // It can be called directly or via Form.RenderCSS().
 func RenderCSS() *css.Stylesheet {
 	f := &Form{}
-	return style.For(f).
+	return widgetstyle.For(f).
 		// The field owns NO vertical rhythm of its own — the gap between
 		// consecutive fields is one value, on the form container (PartForm
 		// below).
 		Root(
-			style.Anchor(),
-			style.Stack(style.Space1),
-			style.KeepSize(),
+			widgetstyle.Anchor(),
+			widgetstyle.Stack(widgetstyle.Space1),
+			widgetstyle.KeepSize(),
 		).
 		// A field its ShownWhen leaves out takes no room.
-		When(widget.Hidden, "", style.Hide()).
+		When(widget.Hidden, "", widgetstyle.Hide()).
 		// The form: the one place the inter-field rhythm lives. A gap on the
 		// container spaces every field the same and — unlike a per-field
 		// margin — does not double up at the first and last field against the
@@ -39,50 +39,50 @@ func RenderCSS() *css.Stylesheet {
 		// empty and made it scroll for nothing. Fields that need the whole
 		// row (textarea, submit) declare SpanFull.
 		Part(widget.PartForm,
-			style.Grid(2, style.ColumnMedium, style.Space4),
+			widgetstyle.Grid(2, widgetstyle.ColumnMedium, widgetstyle.Space4),
 		).
 		// Field label above the control.
 		Part(widget.PartLabel,
-			style.FontSize(style.TextSm),
-			style.FontWeight(style.WeightMedium),
-			style.StartContent(),
+			widgetstyle.FontSize(widgetstyle.TextSm),
+			widgetstyle.FontWeight(widgetstyle.WeightMedium),
+			widgetstyle.StartContent(),
 		).
 		// The error message below the control.
 		Part(widget.PartError,
-			style.Glyph(style.Danger),
-			style.FontSize(style.TextXs),
+			widgetstyle.Glyph(widgetstyle.Danger),
+			widgetstyle.FontSize(widgetstyle.TextXs),
 		).
 		// The label and the help button on one line; the help text itself is
 		// the tapinfotip panel under the control.
 		Part(widget.PartLabelRow,
-			style.Row(style.Space1),
-			style.StartContent(),
+			widgetstyle.Row(widgetstyle.Space1),
+			widgetstyle.StartContent(),
 		).
 		// The phone: prefix and number on one line; the number takes the rest.
 		Part(widget.PartPhone,
-			style.Row(style.Space2),
+			widgetstyle.Row(widgetstyle.Space2),
 		).
 		Part(widget.PartPrefix,
-			style.KeepSize(),
+			widgetstyle.KeepSize(),
 		).
 		Part(widget.PartNumber,
-			style.Grow(),
+			widgetstyle.Grow(),
 		).
 		// Field.
 		Part(widget.PartInput,
-			style.As(style.Field),
-			style.Round(style.RadiusMd),
-			style.PadInline(style.Space4),
-			style.ControlBox(),
+			widgetstyle.As(widgetstyle.Field),
+			widgetstyle.Round(widgetstyle.RadiusMd),
+			widgetstyle.PadInline(widgetstyle.Space4),
+			widgetstyle.ControlBox(),
 		).
 		Part(widget.PartTextarea,
-			style.PadEdge(style.EdgeTop, style.Space2),
-			style.PadInline(style.Space4),
+			widgetstyle.PadEdge(widgetstyle.EdgeTop, widgetstyle.Space2),
+			widgetstyle.PadInline(widgetstyle.Space4),
 		).
 		// The native option list of a select, in the accent (selection colour).
 		Part(widget.PartSelect,
-			style.Picker(),
-			style.FontSize(style.TextBase),
+			widgetstyle.Picker(),
+			widgetstyle.FontSize(widgetstyle.TextBase),
 		).
 		// Bottom-right corner of the field, not top-right: PartError already
 		// owns the top-right corner (the two would overlap the moment a
@@ -95,59 +95,59 @@ func RenderCSS() *css.Stylesheet {
 		// Primary once revealed (≥4.5:1 on the white Field surface; Accent
 		// amber was ~1.7:1).
 		Part(widget.PartReveal,
-			style.Docked(style.Parent, style.EdgeBottom, style.SideEnd, style.SpaceNone),
-			style.As(style.Subtle),
-			style.Interactive(style.Bare),
-			style.ControlBox(),
+			widgetstyle.Docked(widgetstyle.Parent, widgetstyle.EdgeBottom, widgetstyle.SideEnd, widgetstyle.SpaceNone),
+			widgetstyle.As(widgetstyle.Subtle),
+			widgetstyle.Interactive(widgetstyle.Bare),
+			widgetstyle.ControlBox(),
 		).
 		Part(widget.PartRadioGroup,
-			style.Row(style.Space2),
+			widgetstyle.Row(widgetstyle.Space2),
 		).
 		Part(widget.PartRadioOption,
-			style.Button(style.Panel),
-			style.Row(style.Space2),
-			style.CenterContent(),
-			style.Round(style.RadiusMd),
+			widgetstyle.Button(widgetstyle.Panel),
+			widgetstyle.Row(widgetstyle.Space2),
+			widgetstyle.CenterContent(),
+			widgetstyle.Round(widgetstyle.RadiusMd),
 		).
 		Part(widget.PartRadioNative,
-			style.VisuallyHidden(),
+			widgetstyle.VisuallyHidden(),
 		).
 		// Selected is the accent, here and everywhere: the same amber as the
 		// current nav item and the chosen list row, and the same amber the focus
 		// ring draws, in the light and the dark theme alike.
 		When(widget.Selected, widget.PartRadioOption,
-			style.As(style.Accent),
+			widgetstyle.As(widgetstyle.Accent),
 		).
 		Part(widget.PartCheckOption,
-			style.As(style.Field),
-			style.Round(style.RadiusMd),
-			style.ControlBox(),
-			style.Row(style.Space2),
-			style.PadInline(style.Space4),
-			style.Interactive(style.Bare),
+			widgetstyle.As(widgetstyle.Field),
+			widgetstyle.Round(widgetstyle.RadiusMd),
+			widgetstyle.ControlBox(),
+			widgetstyle.Row(widgetstyle.Space2),
+			widgetstyle.PadInline(widgetstyle.Space4),
+			widgetstyle.Interactive(widgetstyle.Bare),
 		).
 		Part(widget.PartCheckNative,
-			style.VisuallyHidden(),
+			widgetstyle.VisuallyHidden(),
 		).
 		// The box is a CSS box, not drawn colours: the unchecked one is a field
 		// outline, the checked one the accent surface — the same fill the chosen
 		// radio chip has — so the theme decides the colour, not the markup.
 		Part(widget.PartCheckUnchecked,
-			style.IconBox(style.IconMd),
-			style.As(style.Field),
-			style.Round(style.RadiusSm),
+			widgetstyle.IconBox(widgetstyle.IconMd),
+			widgetstyle.As(widgetstyle.Field),
+			widgetstyle.Round(widgetstyle.RadiusSm),
 		).
 		Part(widget.PartCheckChecked,
-			style.IconBox(style.IconMd),
-			style.As(style.Accent),
-			style.Round(style.RadiusSm),
-			style.Hide(),
+			widgetstyle.IconBox(widgetstyle.IconMd),
+			widgetstyle.As(widgetstyle.Accent),
+			widgetstyle.Round(widgetstyle.RadiusSm),
+			widgetstyle.Hide(),
 		).
 		WhenWithin(widget.Selected, widget.PartCheckOption, widget.PartCheckUnchecked,
-			style.Hide(),
+			widgetstyle.Hide(),
 		).
 		WhenWithin(widget.Selected, widget.PartCheckOption, widget.PartCheckChecked,
-			style.Show(),
+			widgetstyle.Show(),
 		).
 		// Filled and full-width, matching crudview's own primary action
 		// button exactly (As(Primary), Pad(Space3), ControlBox) -- a form's
@@ -156,9 +156,9 @@ func RenderCSS() *css.Stylesheet {
 		// was the one piece of every form (login included) that still read
 		// as unfinished.
 		Part(widget.PartSubmit,
-			style.Button(style.Primary),
-			style.Width(style.Full),
-			style.CenterContent(),
+			widgetstyle.Button(widgetstyle.Primary),
+			widgetstyle.Width(widgetstyle.Full),
+			widgetstyle.CenterContent(),
 		).
 		// Locked repaints the INPUT, not the field root — historically the
 		// wrapper got the treatment and the resulting ring crossed the legend
@@ -193,29 +193,29 @@ func RenderCSS() *css.Stylesheet {
 		// rule gives it to 4px. Restating the base radius keeps the box the
 		// same shape in both states — only its fill is supposed to change.
 		WhenWithin(widget.Locked, "", widget.PartInput,
-			style.As(style.Secondary),
-			style.Round(style.RadiusMd),
+			widgetstyle.As(widgetstyle.Secondary),
+			widgetstyle.Round(widgetstyle.RadiusMd),
 		).
 		WhenWithin(widget.Locked, "", widget.PartRadioOption,
-			style.As(style.Inactive),
+			widgetstyle.As(widgetstyle.Inactive),
 		).
 		WhenWithin(widget.Locked, "", widget.PartCheckOption,
-			style.As(style.Secondary),
-			style.Round(style.RadiusMd),
+			widgetstyle.As(widgetstyle.Secondary),
+			widgetstyle.Round(widgetstyle.RadiusMd),
 		).
 		// No filled state on the field itself: the red message in the corner is
 		// the signal. Painting the whole box danger buried the value.
 		When(widget.Invalid, widget.PartInput,
-			style.Glyph(style.Danger),
+			widgetstyle.Glyph(widgetstyle.Danger),
 		).
 		// dom writes data-selected on the reveal button itself when the
 		// value is showing (see form's wireMaskToggle) — When targets the
 		// same element the state is written on, unlike WhenWithin above.
 		When(widget.Selected, widget.PartReveal,
-			style.Glyph(style.Primary),
+			widgetstyle.Glyph(widgetstyle.Primary),
 		).
 		When(widget.SpanFull, "",
-			style.SpanFull(),
+			widgetstyle.SpanFull(),
 		).
 		Stylesheet()
 }
