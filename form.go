@@ -352,7 +352,7 @@ func New(parentID string, data model.Fielder, idGen model.IDGenerator, opts ...O
 
 		// Resolve input: use Field.Type asserting to input.Input.
 		inpKind, ok := field.Type.(input.Input)
-		if !ok {
+		if !ok || field.ShownInParentForm { // the parent's form fills it with the parent's id: never typed
 			f.carryIndices = append(f.carryIndices, i) // no UI binding: the loaded record carries it
 			continue
 		}

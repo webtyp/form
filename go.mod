@@ -12,7 +12,7 @@ require (
 	webtyp.com/image v0.1.30
 	webtyp.com/input v0.2.4
 	webtyp.com/lang v0.1.25
-	webtyp.com/model v0.2.30
+	webtyp.com/model v0.2.31
 	webtyp.com/widget v0.6.60
 	webtyp.com/widgetstyle v0.0.2
 )
