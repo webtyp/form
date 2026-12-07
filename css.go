@@ -214,6 +214,29 @@ func RenderCSS() *css.Stylesheet {
 		When(widget.Selected, widget.PartReveal,
 			widgetstyle.Glyph(widgetstyle.Primary),
 		).
+		// A file field (input.FileKind) is a field-shaped area: the same box as a text input, taller, with the
+		// prompt inside it; the native <input type=file> is hidden but keeps the focus, so the zone shows the ring
+		// while it has it.
+		Part(widget.PartFileZone,
+			widgetstyle.As(widgetstyle.Field),
+			widgetstyle.Round(widgetstyle.RadiusMd),
+			widgetstyle.Stack(widgetstyle.Space2),
+			widgetstyle.Pad(widgetstyle.Space4),
+			widgetstyle.Interactive(widgetstyle.Bare),
+		).
+		Part(widget.PartFileNative,
+			widgetstyle.VisuallyHidden(),
+		).
+		Cue(widget.FocusWithin, widget.PartFileZone,
+			widgetstyle.As(widgetstyle.AccentWash),
+		).
+		Part(widget.PartFileList,
+			widgetstyle.Stack(widgetstyle.Space1),
+		).
+		Part(widget.PartFileRow,
+			widgetstyle.Row(widgetstyle.Space2),
+			widgetstyle.FontSize(widgetstyle.TextSm),
+		).
 		When(widget.SpanFull, "",
 			widgetstyle.SpanFull(),
 		).

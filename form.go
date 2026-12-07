@@ -28,6 +28,7 @@ type Form struct {
 	noSubmit           bool                             // True when the form should NOT render a submit button
 	onSubmit           func(model.Fielder, func(error)) // WASM submit callback
 	onFieldChange      func()                           // fires when a field is committed (blur/change) — auto-save hook
+	onFileChosen       FileChosen                       // receives the files of the file fields — see OnFileChosen
 	children           []dom.Component                  // Cached dom components (zero-alloc)
 	valueSignals       []*dom.SignalString              // One per input
 	errorSignals       []*dom.SignalString              // One per input
@@ -418,6 +419,13 @@ func New(parentID string, data model.Fielder, idGen model.IDGenerator, opts ...O
 			label:    label,
 			tip:      tip,
 			locked:   f.locked,
+			sendFile: func(field string, file []byte, done func(error)) {
+				if f.onFileChosen == nil {
+					done(errNoFileUpload)
+					return
+				}
+				f.onFileChosen(field, file, done)
+			},
 			onCommit: func() {
 				f.touched[at] = true
 				f.reconcileShown()

@@ -51,6 +51,8 @@ type fieldComponent struct {
 	// pointerPick is set by a pointer press on an option and consumed by the
 	// change it causes, so a change from the arrow keys is told apart.
 	pointerPick bool
+	// sendFile hands a checked file of a file field to the form's FileChosen (see file_field.go).
+	sendFile func(field string, file []byte, done func(error))
 }
 
 // focusID is the id of the control that takes focus when the person enters
@@ -165,6 +167,9 @@ func (fc *fieldComponent) Render() *dom.Element {
 	if spanner, ok := fc.Input.(interface{ IsFullWidth() bool }); ok && spanner.IsFullWidth() {
 		container.SetState(widget.SpanFull)
 	}
+	if _, isFile := fc.Input.(input.FileKind); isFile {
+		container.SetState(widget.SpanFull) // a drop zone takes the whole row
+	}
 
 	var control *dom.Element
 	var extra *dom.Element
@@ -191,6 +196,10 @@ func (fc *fieldComponent) Render() *dom.Element {
 		case "datalist":
 			control, extra = fc.buildDatalist()
 		default:
+			if kind, ok := fc.Input.(input.FileKind); ok {
+				control = fc.buildFileZone(kind)
+				break
+			}
 			control, extra = fc.buildInput()
 		}
 	}

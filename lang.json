@@ -1,7 +1,13 @@
 {
   "languages": ["es", "zh", "hi", "ar", "pt", "fr", "de", "ru"],
   "keys": {
-    "Select an option": ["Selecciona una opción", "", "", "", "", "", "", ""],
-    "Submit": ["Enviar", "", "", "", "", "", "", ""]
+    "Country prefix": ["Prefijo del país", "国家区号", "देश कोड", "رمز الدولة", "Código do país", "Indicatif du pays", "Ländervorwahl", "Код страны"],
+    "Drop files here or click to choose them": ["Suelta los archivos aquí o haz clic para elegirlos", "将文件拖放到此处或点击选择", "फ़ाइलें यहाँ छोड़ें या चुनने के लिए क्लिक करें", "أفلت الملفات هنا أو انقر لاختيارها", "Solte os arquivos aqui ou clique para escolhê-los", "Déposez les fichiers ici ou cliquez pour les choisir", "Dateien hier ablegen oder zum Auswählen klicken", "Перетащите файлы сюда или нажмите, чтобы выбрать"],
+    "Select an option": ["Selecciona una opción", "请选择一个选项", "एक विकल्प चुनें", "اختر خيارًا", "Selecione uma opção", "Sélectionnez une option", "Wählen Sie eine Option", "Выберите вариант"],
+    "Submit": ["Enviar", "提交", "भेजें", "إرسال", "Enviar", "Envoyer", "Senden", "Отправить"],
+    "The file could not be read": ["No se pudo leer el archivo", "无法读取该文件", "फ़ाइल पढ़ी नहीं जा सकी", "تعذّرت قراءة الملف", "Não foi possível ler o arquivo", "Le fichier n’a pas pu être lu", "Die Datei konnte nicht gelesen werden", "Не удалось прочитать файл"],
+    "This screen does not upload files": ["Esta pantalla no sube archivos", "此屏幕不上传文件", "यह स्क्रीन फ़ाइलें अपलोड नहीं करती", "هذه الشاشة لا ترفع الملفات", "Esta tela não envia arquivos", "Cet écran n’envoie pas de fichiers", "Dieser Bildschirm lädt keine Dateien hoch", "Этот экран не загружает файлы"],
+    "Uploaded": ["Subido", "已上传", "अपलोड हो गया", "تم الرفع", "Enviado", "Envoyé", "Hochgeladen", "Загружено"],
+    "Uploading": ["Subiendo", "正在上传", "अपलोड हो रहा है", "جارٍ الرفع", "Enviando", "Envoi en cours", "Wird hochgeladen", "Загрузка"]
   }
 }

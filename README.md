@@ -131,6 +131,10 @@ Mounted forms get live per-field validation on input, a submit button bound
 to the submitting state, and IME-safe reactive updates. Detail:
 [Interactivity & Mounting](docs/INTERACTIVITY_AND_MOUNTING.md).
 
+A field whose `Type` is an `input.FileKind` (`input.ImageFile`, `input.ScanFile`…) is drawn as a drop zone: drop
+one or several files on it, or click it to choose them (one control). Each file gets a row with its name and how
+its upload went; a type the field refuses never leaves the browser. See [file_field.go](file_field.go).
+
 Runtime tweaks: `f.Input("Field").SetPlaceholder(...)`,
 `f.SetOptions("Field", ...)`, `f.SetValues("Field", ...)`.
 
@@ -219,6 +223,7 @@ Form `id` = `parentID + "." + name`, where the name comes from the optional
 | `SubmitLabel(string) *Form` | Submit button text (default "Submit") |
 | `SubmitLoadingLabel(string) *Form` | Button text while submitting (default label + "...") |
 | `HideSubmit() *Form` | Renders without a submit button |
+| `OnFileChosen(form.FileChosen) *Form` | Receives each file dropped on, or picked in, a file field (`input.FileKind`), already checked with its `ValidateFile` and, for a photo, compressed; `layout/crudview` sends it with `view.FileSaver` |
 | `SetClass(...string) *Form` | Appends CSS classes to this form (on top of SetGlobalClass) |
 | `GetID() string` | Form's HTML id |
 
