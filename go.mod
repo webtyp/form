@@ -22,7 +22,7 @@ require (
 	webtyp.com/escape v0.1.0 // indirect
 	webtyp.com/filetype v0.1.1 // indirect
 	webtyp.com/font v0.0.5 // indirect
-	webtyp.com/icons v0.0.47 // indirect
+	webtyp.com/icons v0.0.48 // indirect
 	webtyp.com/json v0.5.40 // indirect
 	webtyp.com/svg v0.3.45 // indirect
 	webtyp.com/time v0.6.8 // indirect
