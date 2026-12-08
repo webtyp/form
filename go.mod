@@ -7,7 +7,7 @@ require (
 	webtyp.com/country v0.0.2
 	webtyp.com/css v0.4.39
 	webtyp.com/dom v0.13.38
-	webtyp.com/filetype v0.1.1
+	webtyp.com/filetype v0.1.4
 	webtyp.com/fmt v1.0.5
 	webtyp.com/image v0.1.30
 	webtyp.com/input v0.2.4
