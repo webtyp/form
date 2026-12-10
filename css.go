@@ -70,10 +70,8 @@ func RenderCSS() *css.Stylesheet {
 		).
 		// Field.
 		Part(widget.PartInput,
-			widgetstyle.As(widgetstyle.Field),
-			widgetstyle.Round(widgetstyle.RadiusMd),
+			widgetstyle.InputBox(),
 			widgetstyle.PadInline(widgetstyle.Space4),
-			widgetstyle.ControlBox(),
 		).
 		Part(widget.PartTextarea,
 			widgetstyle.PadEdge(widgetstyle.EdgeTop, widgetstyle.Space2),
@@ -119,9 +117,7 @@ func RenderCSS() *css.Stylesheet {
 			widgetstyle.As(widgetstyle.Accent),
 		).
 		Part(widget.PartCheckOption,
-			widgetstyle.As(widgetstyle.Field),
-			widgetstyle.Round(widgetstyle.RadiusMd),
-			widgetstyle.ControlBox(),
+			widgetstyle.InputBox(),
 			widgetstyle.Row(widgetstyle.Space2),
 			widgetstyle.PadInline(widgetstyle.Space4),
 			widgetstyle.Interactive(widgetstyle.Bare),
@@ -205,6 +201,8 @@ func RenderCSS() *css.Stylesheet {
 		).
 		// No filled state on the field itself: the red message in the corner is
 		// the signal. Painting the whole box danger buried the value.
+		// Files carried over the zone: the same accent outline a hovered field takes, before they are let go.
+		When(widget.Open, widget.PartFileZone, widgetstyle.As(widgetstyle.AccentOutline)).
 		When(widget.Invalid, widget.PartInput,
 			widgetstyle.Glyph(widgetstyle.Danger),
 		).
@@ -214,23 +212,43 @@ func RenderCSS() *css.Stylesheet {
 		When(widget.Selected, widget.PartReveal,
 			widgetstyle.Glyph(widgetstyle.Primary),
 		).
-		// A file field (input.FileKind) is a field-shaped area: the same box as a text input, taller, with the
-		// prompt inside it; the native <input type=file> is hidden but keeps the focus, so the zone shows the ring
-		// while it has it.
+		// A file field (input.FileKind) is a field-shaped box of square tiles: the «File» tile first (or the tiles
+		// ArrangeFileTiles lays out around it), then the hint and the uploads, each on a row of its own. The native
+		// <input type=file> is hidden but keeps the focus, so the «File» tile shows the ring while it has it.
 		Part(widget.PartFileZone,
 			widgetstyle.As(widgetstyle.Field),
 			widgetstyle.Round(widgetstyle.RadiusMd),
-			widgetstyle.Stack(widgetstyle.Space2),
-			widgetstyle.Pad(widgetstyle.Space4),
-			widgetstyle.Interactive(widgetstyle.Bare),
+			widgetstyle.Tiles(widgetstyle.ColumnThumbnail, widgetstyle.Space2),
+			widgetstyle.Pad(widgetstyle.Space3),
+		).
+		Part(widget.PartFilePicker,
+			widgetstyle.Button(widgetstyle.Inset),
+			widgetstyle.Width(widgetstyle.Full),
+			widgetstyle.MediaBox(widgetstyle.AspectSquare),
+			widgetstyle.CenterContent(),
+			widgetstyle.Round(widgetstyle.RadiusMd),
+			widgetstyle.FontSize(widgetstyle.TextSm),
+		).
+		Part(partFilePickerFace,
+			widgetstyle.Stack(widgetstyle.Space1),
+			widgetstyle.CenterContent(),
+		).
+		Part(widget.PartFilePickerIcon,
+			widgetstyle.IconBox(widgetstyle.IconMd),
+		).
+		Part(widget.PartFileHint,
+			widgetstyle.SpanFull(),
+			widgetstyle.As(widgetstyle.Subtle),
+			widgetstyle.FontSize(widgetstyle.TextSm),
 		).
 		Part(widget.PartFileNative,
 			widgetstyle.VisuallyHidden(),
 		).
-		Cue(widget.FocusWithin, widget.PartFileZone,
+		Cue(widget.FocusWithin, widget.PartFilePicker,
 			widgetstyle.As(widgetstyle.AccentWash),
 		).
 		Part(widget.PartFileList,
+			widgetstyle.SpanFull(),
 			widgetstyle.Stack(widgetstyle.Space1),
 		).
 		Part(widget.PartFileRow,

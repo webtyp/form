@@ -114,4 +114,3 @@ func (s *textareaStruct) Schema() []model.Field {
 
 func (s *textareaStruct) Pointers() []any { return []any{&s.Nombre, &s.Bio} }
 func (s *textareaStruct) Values() []any   { return []any{s.Nombre, s.Bio} }
-

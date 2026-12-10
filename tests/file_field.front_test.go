@@ -6,6 +6,7 @@ import (
 	"syscall/js"
 	"testing"
 	gotime "time"
+	"webtyp.com/widget"
 
 	"webtyp.com/dom"
 	"webtyp.com/form"
@@ -33,14 +34,19 @@ func dropOn(id, name, body string) {
 	opts.Set("bubbles", true)
 	opts.Set("cancelable", true)
 	opts.Set("dataTransfer", dt)
-	zone := js.Global().Get("document").Call("getElementById", id).Get("parentElement")
+	zone := zoneOf(id)
 	zone.Call("dispatchEvent", js.Global().Get("DragEvent").New("drop", opts))
+}
+
+// zoneOf is the file zone that holds the input with id: the box files are dropped on, around its «File» tile.
+func zoneOf(id string) js.Value {
+	return js.Global().Get("document").Call("getElementById", id).Call("closest", "."+widget.NameField.Class(widget.PartFileZone).String())
 }
 
 // rowText waits until the file zone of id has a row whose status is not the in-progress one, and returns it.
 func rowText(t *testing.T, id string) string {
 	t.Helper()
-	zone := js.Global().Get("document").Call("getElementById", id).Get("parentElement")
+	zone := zoneOf(id)
 	deadline := gotime.Now().Add(2 * gotime.Second)
 	for gotime.Now().Before(deadline) {
 		rows := zone.Call("querySelectorAll", "li")
@@ -56,7 +62,9 @@ func rowText(t *testing.T, id string) string {
 	return ""
 }
 
-func endsWith(s, suffix string) bool { return len(s) >= len(suffix) && s[len(s)-len(suffix):] == suffix }
+func endsWith(s, suffix string) bool {
+	return len(s) >= len(suffix) && s[len(s)-len(suffix):] == suffix
+}
 
 // A dropped PDF reaches OnFileChosen with the field's name and its bytes, and its row says it was uploaded.
 func TestFileField_DroppedFileReachesOnFileChosen(t *testing.T) {

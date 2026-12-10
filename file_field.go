@@ -3,6 +3,7 @@ package form
 import (
 	"webtyp.com/dom"
 	"webtyp.com/filetype"
+	"webtyp.com/icons/paperclip"
 	"webtyp.com/input"
 	"webtyp.com/lang"
 	"webtyp.com/widget"
@@ -10,7 +11,8 @@ import (
 
 // Texts of the file field (input.FileKind); keys of lang.json.
 const (
-	textChooseFiles    = "Drop files here or click to choose them"
+	textChooseFile     = "File"
+	textOrDropFiles    = "or drop files here"
 	textUploading      = "Uploading"
 	textUploaded       = "Uploaded"
 	textUnreadableFile = "The file could not be read"
@@ -32,13 +34,51 @@ func (f *Form) OnFileChosen(fn FileChosen) *Form {
 	return f
 }
 
-// shrinkPhoto compresses a photo before it is sent; set only in the browser (file_shrink_wasm.go), where it calls
+// shrinkPhoto compresses a photo before it is sent, unless its field KeepsFullQuality; set only in the browser (file_shrink_wasm.go), where it calls
 // done later, off the event that delivered the file. Nil elsewhere: the file goes as it is.
 var shrinkPhoto func(photo []byte, done func(smaller []byte))
 
-// buildFileZone draws a file field: the field itself is the drop zone and, being a <label> around the
-// visually-hidden <input type=file>, one click (or Enter/Space on the focused input) opens «choose files» — one
-// control for both ways (WCAG 2.2 2.5.7). Each chosen file gets a row with its name and how its upload went.
+// partFilePickerFace stacks the clip over the word «File» inside the square tile.
+const partFilePickerFace = widget.Part("file-picker-face")
+
+// FileTiles lays out the zone of a file field: picker is the field's own «File» tile (a click on it chooses files) and
+// the element returned is what the zone holds, the picker among other tiles. The whole zone still takes dropped files.
+//
+//	f.ArrangeFileTiles("file", func(picker *dom.Element) *dom.Element { strip.TilesBefore = []*dom.Element{camera, picker}; return strip.Render() })
+type FileTiles func(picker *dom.Element) *dom.Element
+
+// ArrangeFileTiles sets how the zone of the file field named field lays out its tiles: crudview puts «Camera» and
+// «File» first, then the record's files, so adding and what was added are one control. Without it the zone holds the
+// «File» tile alone.
+func (f *Form) ArrangeFileTiles(field string, arrange FileTiles) *Form {
+	for i := range f.fileTiles {
+		if f.fileTiles[i].field == field {
+			f.fileTiles[i].arrange = arrange
+			return f
+		}
+	}
+	f.fileTiles = append(f.fileTiles, fileTilesOf{field: field, arrange: arrange})
+	return f
+}
+
+// fileTilesOf is the arrangement ArrangeFileTiles set for one file field (a slice, not a map: the form runs in WASM).
+type fileTilesOf struct {
+	field   string
+	arrange FileTiles
+}
+
+func (f *Form) fileTilesFor(field string) FileTiles {
+	for _, t := range f.fileTiles {
+		if t.field == field {
+			return t.arrange
+		}
+	}
+	return nil
+}
+
+// buildFileZone draws a file field: the field itself is the drop zone, and its «File» tile is a <label> around the
+// visually-hidden <input type=file>, so one click (or Enter/Space on the focused input) opens «choose files» (WCAG 2.2
+// 2.5.7). Each chosen file gets a row with its name and how its upload went.
 func (fc *fieldComponent) buildFileZone(kind input.FileKind) *dom.Element {
 	native := dom.NewElement("input").
 		ID(fc.Input.GetID()).
@@ -53,9 +93,24 @@ func (fc *fieldComponent) buildFileZone(kind input.FileKind) *dom.Element {
 	list := dom.NewElement("ul").Class(widget.NameField.Class(widget.PartFileList).String())
 	list.BindChildren(rows)
 
-	return dom.NewElement("label").
+	picker := dom.NewElement("label").
+		Class(widget.NameField.Class(widget.PartFilePicker).String()).
+		Child(native, dom.NewElement("span").Class(widget.NameField.Class(partFilePickerFace).String()).
+			Child(paperclip.Ref.Render(widget.NameField.Class(widget.PartFilePickerIcon).String()),
+				dom.NewElement("span").Text(lang.Translate(textChooseFile).String())))
+	tiles := picker
+	if arrange := fc.tilesOf(); arrange != nil {
+		tiles = arrange(picker)
+	}
+	// The zone opens while files are carried over it: it shows it takes them before they are let go.
+	ready := dom.NewBool(false)
+	return dom.NewElement("div").
 		Class(widget.NameField.Class(widget.PartFileZone).String()).
-		Child(native, dom.NewElement("span").Text(lang.Translate(textChooseFiles).String()), list).
+		OnFilesDraggedOver(ready.Set).
+		BindState(widget.Open, ready).
+		Child(tiles,
+			dom.NewElement("span").Class(widget.NameField.Class(widget.PartFileHint).String()).Text(lang.Translate(textOrDropFiles).String()),
+			list).
 		OnFilesChosen(func(e dom.FilesEvent) {
 			for _, file := range e.Files() {
 				fc.takeFile(kind, file, rows)
@@ -63,35 +118,51 @@ func (fc *fieldComponent) buildFileZone(kind input.FileKind) *dom.Element {
 		})
 }
 
-// takeFile adds the file's row, reads it, checks it with the field's own ValidateFile (the same check crud runs on
-// arrival: a refused file never leaves the browser), compresses a photo and hands it to the form's FileChosen.
+// takeFile reads the file, checks it with the field's own ValidateFile (the same check crud runs on arrival: a refused
+// file never leaves the browser), compresses a photo and hands it to the form's FileChosen. Each file gets a row with
+// its name and how its upload went; when the tiles are arranged (ArrangeFileTiles), the arrangement shows the upload
+// in its own tile and a row appears only for a file refused before it was sent.
 func (fc *fieldComponent) takeFile(kind input.FileKind, file dom.ChosenFile, rows *dom.SignalNodes) {
-	status := dom.NewString(lang.Translate(textUploading).String())
-	row := dom.NewElement("li").
-		Class(widget.NameField.Class(widget.PartFileRow).String()).
-		Child(dom.NewElement("span").Text(file.Name()), dom.NewElement("span").BindText(status))
-	rows.Set(append(rows.Get(), row))
+	var status *dom.SignalString
+	show := func(text string) {
+		if status == nil {
+			status = dom.NewString(text)
+			row := dom.NewElement("li").
+				Class(widget.NameField.Class(widget.PartFileRow).String()).
+				Child(dom.NewElement("span").Text(file.Name()), dom.NewElement("span").BindText(status))
+			rows.Set(append(rows.Get(), row))
+			return
+		}
+		status.Set(text)
+	}
+	arranged := fc.tilesOf() != nil
+	if !arranged {
+		show(lang.Translate(textUploading).String())
+	}
 
 	file.Read(func(data []byte, err error) {
 		if err != nil {
-			status.Set(lang.Translate(textUnreadableFile).String())
+			show(lang.Translate(textUnreadableFile).String())
 			return
 		}
 		kindOf, err := kind.ValidateFile(data)
 		if err != nil {
-			status.Set(err.Error())
+			show(err.Error())
 			return
 		}
 		send := func(body []byte) {
 			fc.sendFile(fc.FieldName(), body, func(err error) {
+				if arranged {
+					return // the arrangement's tile shows how it went
+				}
 				if err != nil {
-					status.Set(err.Error())
+					show(err.Error())
 					return
 				}
-				status.Set(lang.Translate(textUploaded).String())
+				show(lang.Translate(textUploaded).String())
 			})
 		}
-		if shrinkPhoto != nil && (kindOf == filetype.JPEG || kindOf == filetype.PNG || kindOf == filetype.WebP) {
+		if shrinkPhoto != nil && kind.ShrinksPhotos() && (kindOf == filetype.JPEG || kindOf == filetype.PNG || kindOf == filetype.WebP) {
 			shrinkPhoto(data, func(smaller []byte) {
 				if len(smaller) > 0 && len(smaller) < len(data) {
 					send(smaller)

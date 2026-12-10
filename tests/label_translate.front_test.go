@@ -4,8 +4,8 @@ package form_test
 
 import (
 	"strings"
-	"testing"
 	"syscall/js"
+	"testing"
 
 	"webtyp.com/fmt"
 	"webtyp.com/form"
@@ -23,7 +23,11 @@ type translateStruct struct {
 
 func (s *translateStruct) Schema() []model.Field {
 	return []model.Field{
-		{Name: "ip", Label: "IP address", Type: func() input.Input { i := input.Text(); i.(interface{ SetPlaceholder(...string) }).SetPlaceholder("example:", "192.168.1.1"); return i }()},
+		{Name: "ip", Label: "IP address", Type: func() input.Input {
+			i := input.Text()
+			i.(interface{ SetPlaceholder(...string) }).SetPlaceholder("example:", "192.168.1.1")
+			return i
+		}()},
 		{Name: "is_active", Type: input.Checkbox()},
 		{Name: "device", Type: input.Radio(
 			fmt.KeyValue{Key: "computer", Value: "Computer"},
@@ -50,9 +54,9 @@ func TestTranslateWASM(t *testing.T) {
 		t.Fatalf("form.New failed: %v", err)
 	}
 	f.SubmitLabel("Submit")
-    lang.Translate("Submit") // Make sure the dictionary sees it? Actually the render resolves it.
+	lang.Translate("Submit") // Make sure the dictionary sees it? Actually the render resolves it.
 
-    html := f.String()
+	html := f.String()
 
 	if !strings.Contains(html, "Dirección IP") {
 		t.Errorf("Expected 'Dirección IP' in HTML, got:\n%s", html)

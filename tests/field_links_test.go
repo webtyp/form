@@ -138,3 +138,34 @@ func TestAlsoSetsField_FailsAtNew(t *testing.T) {
 		t.Error("an AlsoSetsField naming a missing field must fail at New")
 	}
 }
+
+// While a child's fields stand in the form's place, only the fields KeptBesideChild are drawn; the others keep their
+// values and are saved as they are (unlike ShownWhen, which empties them).
+func TestOnlyKeptBesideChild_HidesTheOthersAndKeepsTheirValues(t *testing.T) {
+	fx := &linkFixture{schema: []model.Field{
+		{Name: "typ", Type: input.Text(), Label: "Type"},
+		{Name: "rut", Type: input.Text(), Label: "Number", KeptBesideChild: true},
+		{Name: "country", Type: input.Text(), Label: "Country"},
+		{Name: "estimated", Type: input.Checkbox(), Label: "Estimated"},
+	}, typ: "rut", rut: "12.345.678-9", country: "CL"}
+	f, err := form.New("app", fx, &testIDGen{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	beside := false
+	f.OnlyKeptBesideChild(func() bool { return beside })
+	if fmt.Contains(f.String(), "data-hidden='true'") {
+		t.Fatalf("without the child every field is drawn:\n%s", f.String())
+	}
+	beside = true
+	if got := fmt.Count(f.String(), "data-hidden='true'"); got != 3 {
+		t.Errorf("beside the child only the kept field is drawn: want 3 hidden, got %d:\n%s", got, f.String())
+	}
+	out := &linkFixture{schema: fx.schema}
+	if err := f.SyncValues(out); err != nil {
+		t.Fatal(err)
+	}
+	if out.typ != "rut" || out.country != "CL" || out.rut != "12.345.678-9" {
+		t.Errorf("fields out of sight keep their values, got typ %q country %q rut %q", out.typ, out.country, out.rut)
+	}
+}

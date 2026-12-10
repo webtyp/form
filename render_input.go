@@ -25,6 +25,9 @@ type fieldComponent struct {
 	// hidden reports whether Field.ShownWhen leaves this field out right now.
 	// Nil when the field is always shown.
 	hidden func() bool
+	// besideChild reports whether a child's fields stand in this field's place right now (Form.OnlyKeptBesideChild):
+	// out of sight, its value kept.
+	besideChild func() bool
 	// onValueSet repaints a control that keeps state derived from the value (the
 	// phone). Nil for every other control; set when the control is built.
 	onValueSet func(string)
@@ -53,6 +56,9 @@ type fieldComponent struct {
 	pointerPick bool
 	// sendFile hands a checked file of a file field to the form's FileChosen (see file_field.go).
 	sendFile func(field string, file []byte, done func(error))
+	// tilesOf returns how a file field's tiles are laid out around its «File» picker (ArrangeFileTiles), nil when the
+	// picker stands alone; asked when the field is drawn, since the arrangement is set after the form is built.
+	tilesOf func() FileTiles
 }
 
 // focusID is the id of the control that takes focus when the person enters
@@ -162,7 +168,7 @@ func (fc *fieldComponent) Render() *dom.Element {
 		Class(widget.NameField.Root().String()).
 		BindStateFunc(widget.Invalid, func() bool { return fc.err.Get() != "" }).
 		BindStateFunc(widget.Locked, fc.isDisabledOrLocked).
-		BindStateFunc(widget.Hidden, func() bool { return fc.hidden != nil && fc.hidden() })
+		BindStateFunc(widget.Hidden, func() bool { return (fc.hidden != nil && fc.hidden()) || fc.besideChild() })
 
 	if spanner, ok := fc.Input.(interface{ IsFullWidth() bool }); ok && spanner.IsFullWidth() {
 		container.SetState(widget.SpanFull)
@@ -689,22 +695,6 @@ func applyCommonAttrs(el *dom.Element, fc *fieldComponent) {
 	if inp.IsReadonly() {
 		el.Attr("readonly", "")
 	}
-}
-
-// RenderInput is kept for backward compatibility and as a standalone helper
-func RenderInput(inp input.Input) *dom.Element {
-	lbl := inp.GetTitle()
-	if lbl == "" || lbl == inp.FieldName() {
-		lbl = fmt.Convert(inp.FieldName()).Replace("_", " ").String()
-	}
-	fc := &fieldComponent{
-		Input: inp,
-		value: dom.NewString(""),
-		err:   dom.NewString(""),
-		label: lbl,
-	}
-	// Note: this Render() returns the field wrapper div containing the input + error span.
-	return fc.Render()
 }
 
 // labelTarget is the element a label points at: the control, or the inner input

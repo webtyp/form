@@ -29,6 +29,7 @@ type Form struct {
 	onSubmit           func(model.Fielder, func(error)) // WASM submit callback
 	onFieldChange      func()                           // fires when a field is committed (blur/change) — auto-save hook
 	onFileChosen       FileChosen                       // receives the files of the file fields — see OnFileChosen
+	fileTiles          []fileTilesOf                    // how each file field lays out its tiles — see ArrangeFileTiles
 	children           []dom.Component                  // Cached dom components (zero-alloc)
 	valueSignals       []*dom.SignalString              // One per input
 	errorSignals       []*dom.SignalString              // One per input
@@ -45,6 +46,27 @@ type Form struct {
 	loadedPK           []string                         // id LoadValues remembered per hidden PK, in hiddenPKIndices order — see sync.go
 	whens              []model.When                     // Field.ShownWhen per input — see shown
 	whenFrom           []int                            // input index each When reads, -1 when the field is always shown
+	kept               []bool                           // Field.KeptBesideChild per input — see OnlyKeptBesideChild
+	besideChild        func() bool                      // set by OnlyKeptBesideChild: while it holds, only kept fields are drawn
+}
+
+// OnlyKeptBesideChild draws, while beside() holds, only the fields marked model.Field.KeptBesideChild: the screen
+// shows a child's fields in place of the others (crudview, model.Field.OneRowPerParent). The fields out of sight keep
+// their values, are saved as they are and take no focus; beside is read inside a binding, so a signal it reads
+// redraws the form when it changes.
+func (f *Form) OnlyKeptBesideChild(beside func() bool) *Form {
+	f.besideChild = beside
+	return f
+}
+
+// drawn says whether field i is on screen: ShownWhen holds and no child's fields stand in its place.
+func (f *Form) drawn(i int) bool {
+	return f.shown(i) && !f.besideChildHides(i)
+}
+
+// besideChildHides says whether field i is out of sight because a child's fields stand in place of the form's.
+func (f *Form) besideChildHides(i int) bool {
+	return f.besideChild != nil && i < len(f.kept) && !f.kept[i] && f.besideChild()
 }
 
 // Option configures New. The only kind today is ShowField.
@@ -149,7 +171,7 @@ func (f *Form) Focus() *Form {
 // is not showing are skipped; with nothing after i, focus stays where it is.
 func (f *Form) focusFrom(i int) *Form {
 	for ; i < len(f.children); i++ {
-		if !f.shown(i) {
+		if !f.drawn(i) {
 			continue
 		}
 		fc, ok := f.children[i].(*fieldComponent)
@@ -386,6 +408,7 @@ func New(parentID string, data model.Fielder, idGen model.IDGenerator, opts ...O
 
 		f.Inputs = append(f.Inputs, inp)
 		f.whens = append(f.whens, field.ShownWhen)
+		f.kept = append(f.kept, field.KeptBesideChild)
 		alsoSets = append(alsoSets, field.AlsoSetsField)
 		f.valueSignals = append(f.valueSignals, vSig)
 		f.errorSignals = append(f.errorSignals, eSig)
@@ -426,6 +449,8 @@ func New(parentID string, data model.Fielder, idGen model.IDGenerator, opts ...O
 				}
 				f.onFileChosen(field, file, done)
 			},
+			tilesOf:     func() FileTiles { return f.fileTilesFor(inp.FieldName()) },
+			besideChild: func() bool { return f.besideChildHides(at) },
 			onCommit: func() {
 				f.touched[at] = true
 				f.reconcileShown()
