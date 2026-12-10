@@ -6,7 +6,7 @@ require (
 	webtyp.com/components v0.8.96
 	webtyp.com/country v0.0.2
 	webtyp.com/css v0.4.40
-	webtyp.com/dom v0.13.40
+	webtyp.com/dom v0.13.41
 	webtyp.com/filetype v0.1.5
 	webtyp.com/fmt v1.0.5
 	webtyp.com/icons v0.0.55
