@@ -6,15 +6,15 @@ require (
 	webtyp.com/components v0.8.99
 	webtyp.com/country v0.0.2
 	webtyp.com/css v0.4.40
-	webtyp.com/dom v0.13.41
+	webtyp.com/dom v0.13.47
 	webtyp.com/filetype v0.1.5
 	webtyp.com/fmt v1.0.5
-	webtyp.com/icons v0.0.55
+	webtyp.com/icons v0.0.62
 	webtyp.com/image v0.1.30
 	webtyp.com/input v0.2.16
 	webtyp.com/lang v0.1.25
-	webtyp.com/model v0.2.34
-	webtyp.com/svg v0.3.46
+	webtyp.com/model v0.2.36
+	webtyp.com/svg v0.3.56
 	webtyp.com/widget v0.6.61
 	webtyp.com/widgetstyle v0.0.5
 )
@@ -22,7 +22,7 @@ require (
 require (
 	webtyp.com/await v0.1.2 // indirect
 	webtyp.com/buildassets v0.0.1 // indirect
-	webtyp.com/calendar v0.1.0 // indirect
+	webtyp.com/calendar v0.1.1 // indirect
 	webtyp.com/color v0.1.2 // indirect
 	webtyp.com/escape v0.1.0 // indirect
 	webtyp.com/font v0.0.5 // indirect
