@@ -1,6 +1,4 @@
-//go:build !wasm
-
-package form
+package buildassets
 
 import (
 	paperclip "webtyp.com/icons/paperclip/buildassets"

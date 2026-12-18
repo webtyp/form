@@ -34,12 +34,14 @@ func (f *Form) OnFileChosen(fn FileChosen) *Form {
 	return f
 }
 
-// shrinkPhoto compresses a photo before it is sent, unless its field KeepsFullQuality; set only in the browser (file_shrink_wasm.go), where it calls
-// done later, off the event that delivered the file. Nil elsewhere: the file goes as it is.
-var shrinkPhoto func(photo []byte, done func(smaller []byte))
+// shrinkPhoto compresses a photo before it is sent, unless its field KeepsFullQuality, in its own format (mime): a PNG
+// or WebP may be transparent and a JPEG has no transparency, it would paint a logo's background black. Set only in the
+// browser (file_shrink_wasm.go), where it calls done later, off the event that delivered the file. Nil elsewhere: the
+// file goes as it is.
+var shrinkPhoto func(photo []byte, mime string, done func(smaller []byte))
 
-// partFilePickerFace stacks the clip over the word «File» inside the square tile.
-const partFilePickerFace = widget.Part("file-picker-face")
+// PartFilePickerFace stacks the clip over the word «File» inside the square tile.
+const PartFilePickerFace = widget.Part("file-picker-face")
 
 // FileTiles lays out the zone of a file field: picker is the field's own «File» tile (a click on it chooses files) and
 // the element returned is what the zone holds, the picker among other tiles. The whole zone still takes dropped files.
@@ -95,7 +97,7 @@ func (fc *fieldComponent) buildFileZone(kind input.FileKind) *dom.Element {
 
 	picker := dom.NewElement("label").
 		Class(widget.NameField.Class(widget.PartFilePicker).String()).
-		Child(native, dom.NewElement("span").Class(widget.NameField.Class(partFilePickerFace).String()).
+		Child(native, dom.NewElement("span").Class(widget.NameField.Class(PartFilePickerFace).String()).
 			Child(paperclip.Ref.Render(widget.NameField.Class(widget.PartFilePickerIcon).String()),
 				dom.NewElement("span").Text(lang.Translate(textChooseFile).String())))
 	tiles := picker
@@ -163,7 +165,7 @@ func (fc *fieldComponent) takeFile(kind input.FileKind, file dom.ChosenFile, row
 			})
 		}
 		if shrinkPhoto != nil && kind.ShrinksPhotos() && (kindOf == filetype.JPEG || kindOf == filetype.PNG || kindOf == filetype.WebP) {
-			shrinkPhoto(data, func(smaller []byte) {
+			shrinkPhoto(data, kindOf.MIME, func(smaller []byte) {
 				if len(smaller) > 0 && len(smaller) < len(data) {
 					send(smaller)
 					return

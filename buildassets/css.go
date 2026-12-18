@@ -1,22 +1,15 @@
-//go:build !wasm
-
-package form
+package buildassets
 
 import (
 	"webtyp.com/css"
+	"webtyp.com/form"
 	"webtyp.com/widget"
 	"webtyp.com/widgetstyle"
 )
 
-// RenderCSS returns the standard form fieldset stylesheet.
-func (f *Form) RenderCSS() *css.Stylesheet {
-	return RenderCSS()
-}
-
-// RenderCSS returns the standard form fieldset stylesheet.
-// It can be called directly or via Form.RenderCSS().
+// RenderCSS returns the standard form fieldset stylesheet; sitec runs it while building.
 func RenderCSS() *css.Stylesheet {
-	f := &Form{}
+	f := &form.Form{}
 	return widgetstyle.For(f).
 		// The field owns NO vertical rhythm of its own — the gap between
 		// consecutive fields is one value, on the form container (PartForm
@@ -229,7 +222,7 @@ func RenderCSS() *css.Stylesheet {
 			widgetstyle.Round(widgetstyle.RadiusMd),
 			widgetstyle.FontSize(widgetstyle.TextSm),
 		).
-		Part(partFilePickerFace,
+		Part(form.PartFilePickerFace,
 			widgetstyle.Stack(widgetstyle.Space1),
 			widgetstyle.CenterContent(),
 		).
