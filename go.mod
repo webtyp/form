@@ -5,7 +5,7 @@ go 1.27.4
 require (
 	webtyp.com/components v0.8.111
 	webtyp.com/country v0.0.10
-	webtyp.com/css v0.4.51
+	webtyp.com/css v0.4.52
 	webtyp.com/dom v0.13.48
 	webtyp.com/filetype v0.1.5
 	webtyp.com/fmt v1.0.6
@@ -17,7 +17,7 @@ require (
 	webtyp.com/model v0.2.39
 	webtyp.com/svg v0.3.56
 	webtyp.com/widget v0.6.61
-	webtyp.com/widgetstyle v0.0.15
+	webtyp.com/widgetstyle v0.0.17
 )
 
 require (
