@@ -19,6 +19,9 @@ type fieldComponent struct {
 	// tip is the field's help (model's Field.Help): its button sits beside the
 	// label and its panel under the control. Nil when the field has no Help.
 	tip *tapinfotip.TapInfotip
+	// serverOnly is the model's Field.ServerOnly: the server writes the value and the form never sends it, so the
+	// control is shown locked, never as a box that takes typing it then drops.
+	serverOnly bool
 	// locked mirrors the owning Form's whole-form read-only gate (Form.SetLocked).
 	// Shared across every field, so toggling it re-locks/unlocks the entire form.
 	locked *dom.SignalBool
@@ -98,10 +101,10 @@ func (fc *fieldComponent) refreshOptions() {
 	}
 }
 
-// isDisabledOrLocked combines the field's own static disabled flag with the
-// form-wide locked signal — either one disables the rendered control.
+// isDisabledOrLocked combines the field's own static disabled flag, a value only the server writes and the
+// form-wide locked signal — any one disables the rendered control.
 func (fc *fieldComponent) isDisabledOrLocked() bool {
-	return fc.IsDisabled() || (fc.locked != nil && fc.locked.Get())
+	return fc.IsDisabled() || fc.serverOnly || (fc.locked != nil && fc.locked.Get())
 }
 
 func (fc *fieldComponent) String() string {

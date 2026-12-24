@@ -33,6 +33,7 @@ type Form struct {
 	children           []dom.Component                  // Cached dom components (zero-alloc)
 	valueSignals       []*dom.SignalString              // One per input
 	errorSignals       []*dom.SignalString              // One per input
+	serverOnly         []bool                           // One per input: the server writes it, the form never sends nor validates it
 	submitting         *dom.SignalBool                  // Global form submitting state
 	locked             *dom.SignalBool                  // Whole-form read-only gate (see SetLocked)
 	focused            string                           // id Focus() last targeted (see FocusedFieldID)
@@ -412,6 +413,7 @@ func New(parentID string, data model.Fielder, idGen model.IDGenerator, opts ...O
 		alsoSets = append(alsoSets, field.AlsoSetsField)
 		f.valueSignals = append(f.valueSignals, vSig)
 		f.errorSignals = append(f.errorSignals, eSig)
+		f.serverOnly = append(f.serverOnly, field.ServerOnly)
 		f.baseline = append(f.baseline, val)
 		f.touched = append(f.touched, false)
 		label := field.Label
@@ -435,13 +437,14 @@ func New(parentID string, data model.Fielder, idGen model.IDGenerator, opts ...O
 		}
 		at := len(f.children)
 		f.children = append(f.children, &fieldComponent{
-			Input:    inp,
-			onPicked: func() { f.focusFrom(at + 1) },
-			value:    vSig,
-			err:      eSig,
-			label:    label,
-			tip:      tip,
-			locked:   f.locked,
+			Input:      inp,
+			onPicked:   func() { f.focusFrom(at + 1) },
+			value:      vSig,
+			err:        eSig,
+			label:      label,
+			tip:        tip,
+			locked:     f.locked,
+			serverOnly: field.ServerOnly,
 			sendFile: func(field string, file []byte, done func(error)) {
 				if f.onFileChosen == nil {
 					done(errNoFileUpload)

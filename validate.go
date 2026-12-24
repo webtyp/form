@@ -16,6 +16,11 @@ func (f *Form) Validate() error {
 			f.errorSignals[i].Set("")
 			continue
 		}
+		// A value only the server writes is never sent, so the person is never asked to fix it.
+		if f.serverOnly[i] {
+			f.errorSignals[i].Set("")
+			continue
+		}
 		// Skip validation if requested via tag
 		if skipper, ok := inp.(interface{ GetSkipValidation() bool }); ok && skipper.GetSkipValidation() {
 			continue

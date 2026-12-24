@@ -119,3 +119,7 @@ If not implemented, defaults to `"form"`.
 ## Field Formats
 
 The layout is a one-column stack. Labels render fully (no truncation) above the control. A field's `Help` is an (i) button beside its label; the help text opens under the control only when the button is tapped (`webtyp.com/components/tapinfotip`). Errors appear below the control. If a field lacks a `Label` in its `model.Field`, the engine logs a diagnostic (`webtyp/form: field has a widget but no Label — set model.Field.Label:`) and falls back to a humanized struct field name.
+
+## `ServerOnly` fields
+
+A field declared `ServerOnly` (written only by the server, e.g. a status line) is shown locked and is never validated: the person reads it and cannot change it, and an empty value never blocks a save.

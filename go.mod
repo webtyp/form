@@ -12,8 +12,9 @@ require (
 	webtyp.com/icons v0.0.63
 	webtyp.com/image v0.1.37
 	webtyp.com/input v0.2.16
+	webtyp.com/js v0.1.14
 	webtyp.com/lang v0.1.25
-	webtyp.com/model v0.2.36
+	webtyp.com/model v0.2.39
 	webtyp.com/svg v0.3.56
 	webtyp.com/widget v0.6.61
 	webtyp.com/widgetstyle v0.0.5
@@ -27,7 +28,6 @@ require (
 	webtyp.com/context v0.0.23 // indirect
 	webtyp.com/escape v0.1.0 // indirect
 	webtyp.com/font v0.0.5 // indirect
-	webtyp.com/js v0.1.14 // indirect
 	webtyp.com/json v0.5.40 // indirect
 	webtyp.com/time v0.6.8 // indirect
 )

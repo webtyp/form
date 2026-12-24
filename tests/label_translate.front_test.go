@@ -4,7 +4,7 @@ package form_test
 
 import (
 	"strings"
-	"syscall/js"
+	"webtyp.com/js"
 	"testing"
 
 	"webtyp.com/fmt"

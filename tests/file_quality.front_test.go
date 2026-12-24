@@ -5,7 +5,7 @@ package form_test
 import (
 	"encoding/base64"
 	"strings"
-	"syscall/js"
+	"webtyp.com/js"
 	"testing"
 	gotime "time"
 

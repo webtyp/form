@@ -3,7 +3,7 @@
 package form_test
 
 import (
-	"syscall/js"
+	"webtyp.com/js"
 	"testing"
 	gotime "time"
 	"webtyp.com/widget"
