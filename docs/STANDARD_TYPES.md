@@ -5,6 +5,7 @@
 | Input | HTML type | Constructor | Key Aliases |
 |-------|-----------|-------------|-------------|
 | `Address` | `text` | `input.Address()` | `address`, `addr` |
+| `Color` | `color` | `color.Input()` (`webtyp.com/color`): a swatch that opens the palette, and its #RRGGBB code; `color.InputWithDefault(c)` shows `c` while it is empty | -- |
 | `Checkbox` | `checkbox` | `input.Checkbox()` | `check`, `boolean`, `bool` |
 | `Date` | `date` | `input.Date()` | `fecha` |
 | `Datalist` | `text` | `input.Datalist()` | `list`, `options` |

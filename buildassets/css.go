@@ -61,12 +61,32 @@ func RenderCSS() *css.Stylesheet {
 		Part(widget.PartNumber,
 			widgetstyle.Grow(),
 		).
+		// The colour: its swatch, which opens the palette, and its code on one line.
+		Part(widget.PartColor,
+			widgetstyle.Row(widgetstyle.Space2),
+			widgetstyle.OneLine(),
+		).
+		Part(widget.PartSwatch,
+			widgetstyle.Anchor(),
+			widgetstyle.InputBox(),
+			widgetstyle.Swatch(),
+			widgetstyle.KeepSize(),
+			widgetstyle.Interactive(widgetstyle.Bare),
+		).
+		Part(widget.PartColorNative,
+			widgetstyle.VisuallyHidden(),
+		).
+		Cue(widget.FocusWithin, widget.PartSwatch,
+			widgetstyle.As(widgetstyle.AccentOutline),
+		).
 		// Field.
 		Part(widget.PartInput,
 			widgetstyle.InputBox(),
 			widgetstyle.PadInline(widgetstyle.Space4),
 		).
+		// All the text to edit is readable: the box grows with it.
 		Part(widget.PartTextarea,
+			widgetstyle.GrowsWithText(),
 			widgetstyle.PadEdge(widgetstyle.EdgeTop, widgetstyle.Space2),
 			widgetstyle.PadInline(widgetstyle.Space4),
 		).

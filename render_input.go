@@ -202,6 +202,8 @@ func (fc *fieldComponent) Render() *dom.Element {
 			control = fc.buildSelect()
 		case "tel":
 			control, extra = fc.buildPhone()
+		case "color":
+			control = fc.buildColor()
 		case "datalist":
 			control, extra = fc.buildDatalist()
 		default:
@@ -773,6 +775,74 @@ func (fc *fieldComponent) buildPhone() (*dom.Element, *dom.Element) {
 	fc.focusEl = num
 
 	return dom.NewElement("div").Class(widget.NameField.Class(widget.PartPhone).String()).Child(sel, num), nil
+}
+
+// defaultColor is an optional capability of a colour input: the colour its empty value stands for.
+type defaultColor interface{ DefaultColor() string }
+
+// buildColor draws a colour field: a swatch of the colour, which opens the browser's palette, and its #RRGGBB code to
+// paste or to empty. While it is empty it shows the colour the input stands for (defaultColor) and says it is the standard
+// one, or no colour at all; the browser's own control would show black, a colour nobody chose. The swatch and the code follow the palette while a colour is being picked; the
+// colour is committed when the palette closes or the person leaves the code.
+func (fc *fieldComponent) buildColor() *dom.Element {
+	standard, empty := "", lang.Translate("No color").String()
+	if d, ok := fc.Input.(defaultColor); ok && d.DefaultColor() != "" {
+		standard = d.DefaultColor()
+		empty = lang.Translate("Standard").String() + ": " + standard
+	}
+	shown := dom.DeriveString(func() string {
+		if v := fc.value.Get(); v != "" {
+			return v
+		}
+		return standard
+	})
+	commit := func(v string) {
+		fc.value.Set(v)
+		fc.validate(v)
+		if fc.onCommit != nil {
+			fc.onCommit()
+		}
+	}
+	native := dom.NewElement("input").
+		Attr("type", "color").
+		Attr("aria-label", lang.Translate("Choose a color").String()).
+		Class(widget.NameField.Class(widget.PartColorNative).String()).
+		BindAttrBoolFunc("disabled", fc.isDisabledOrLocked).
+		Bind(shown).
+		OnInput(func(e dom.Event) { fc.value.Set(e.TargetValue()) }).
+		OnChange(func(e dom.Event) { commit(e.TargetValue()) })
+	swatch := dom.NewElement("label").
+		For(native).
+		Class(widget.NameField.Class(widget.PartSwatch).String()).
+		BindStyleProp("--tone-color", shown).
+		Child(native)
+
+	code := dom.NewElement("input").
+		ID(fc.Input.GetID()).
+		Attr("type", "text").
+		Attr("autocomplete", "off").
+		Attr("name", fc.FieldName()).
+		Attr("placeholder", empty).
+		Class(widget.NameField.Class(widget.PartInput).String(), widget.NameField.Class(widget.PartNumber).String()).
+		BindAttrBoolFunc("disabled", fc.isDisabledOrLocked).
+		Bind(fc.value).
+		OnChange(func(e dom.Event) { commit(colorCode(e.TargetValue())) })
+	if fc.IsRequired() {
+		code.Attr("required", "")
+	}
+	fc.focusEl = code
+
+	return dom.NewElement("div").Class(widget.NameField.Class(widget.PartColor).String()).Child(swatch, code)
+}
+
+// colorCode is a typed colour code as it is kept: without spaces around it and with its '#', which a code copied from
+// a brand guide often lacks.
+func colorCode(typed string) string {
+	code := fmt.Convert(typed).TrimSpace().String()
+	if len(code) == 6 {
+		return "#" + code
+	}
+	return code
 }
 
 // splitPhone reads a stored value into the prefix's country code and the
