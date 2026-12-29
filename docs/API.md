@@ -48,9 +48,20 @@ Validates the provided `data` using the form's input rules. Satisfies `crudp.Dat
 
 ## `(*Form).IsDirty()` and `(*Form).DirtyFields()` — Dirty State & Bulk Edit
 
-- `f.IsDirty() bool`: Reports whether any field's current value differs from the baseline captured at creation or the last `LoadValues`/`Reset`/`MarkPristine`.
+- `f.IsDirty() bool`: Reports whether any field's current value differs from the baseline captured at creation or the last `LoadValues`/`Reset`, or sent by the last save (`StartSave`).
 - `f.DirtyFields() []string`: Returns the field names (in schema order) whose current value differs from baseline. Returns `nil` (not an empty slice) when nothing is dirty, so `len(f.DirtyFields()) > 0` and `f.IsDirty()` always agree.
 - **Bulk Edit Note**: A host applying a form to multiple records must write ONLY the fields returned by `DirtyFields()`. Writing all fields would silently revert untouched columns on other records to whatever the form was holding.
+
+## `(*Form).StartSave(record)` — Saving While The Person Types
+
+`saved, err := f.StartSave(record)` writes the form's values into `record` (as `SyncValues`) and answers the function to
+call once the server saved it: `saved(stored)`, or `saved(nil)` when the server keeps exactly what was sent.
+
+- What counts as saved is what was **sent**: a field changed while the save travelled keeps its text and stays dirty.
+- `stored` fills the fields the person did not change since (what the server's create rule wrote).
+- After the form loads another record or is reset, `saved` does nothing. A failed save never calls it.
+
+There is no way to mark the form's current values as saved: that lost what was typed during a save.
 
 ## `(*Form).Submit()`
 

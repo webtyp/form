@@ -47,16 +47,15 @@ func TestIsDirty(t *testing.T) {
 		t.Error("expected the form to be dirty after editing a freshly loaded record")
 	}
 
-	// 5. MarkPristine re-snapshots to the CURRENT values — the host calls this
-	// right after a successful save so a later untouched field commit is not
-	// considered dirty again.
-	f.MarkPristine()
+	// 5. A save that lands makes what was sent the baseline, so a later
+	// untouched field commit is not considered dirty again.
+	saveAndLand(t, f)
 	if f.IsDirty() {
-		t.Error("expected the form to be pristine right after MarkPristine")
+		t.Error("expected the form to be pristine once the save landed")
 	}
 	f.SetValues("Price", "999")
 	if !f.IsDirty() {
-		t.Error("expected the form to be dirty after editing again post-MarkPristine")
+		t.Error("expected the form to be dirty after editing again after a save")
 	}
 
 	// 6. Reset() clears the form AND its baseline together — an empty form is

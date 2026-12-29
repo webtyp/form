@@ -17,6 +17,7 @@ func (f *Form) LoadValues(data model.Fielder) error {
 		return nil
 	}
 
+	f.loads++
 	values := model.ReadValues(data.Schema(), data.Pointers())
 
 	for i, inp := range f.Inputs {
@@ -38,7 +39,13 @@ func (f *Form) LoadValues(data model.Fielder) error {
 		}
 	}
 
-	// The hidden PK has no Input and never reaches the loop above — remember
+	f.rememberUnrendered(values)
+	return nil
+}
+
+// rememberUnrendered keeps what the record on screen holds in the fields the form has no input for.
+func (f *Form) rememberUnrendered(values []any) {
+	// The hidden PK has no Input and never reaches LoadValues' loop — remember
 	// it here, or SyncValues would have no identity to write (see sync.go).
 	// A nil record reset the whole form at the top; there is nothing to keep.
 	for k, idx := range f.hiddenPKIndices {
@@ -57,6 +64,4 @@ func (f *Form) LoadValues(data model.Fielder) error {
 		}
 	}
 	f.hasCarried = true
-
-	return nil
 }

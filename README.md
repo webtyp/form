@@ -142,7 +142,7 @@ Runtime tweaks: `f.Input("Field").SetPlaceholder(...)`,
 
 ### Dirty State & Bulk Edit
 
-- `IsDirty()` reports whether *any* field's current value differs from the baseline captured at creation or last load/reset (`LoadValues`, `Reset`, `MarkPristine`). Use this to gate persistence (e.g. auto-save).
+- `IsDirty()` reports whether *any* field's current value differs from the baseline captured at creation or last load/reset (`LoadValues`, `Reset`) or the last save (`StartSave`). Use this to gate persistence (e.g. auto-save).
 - `DirtyFields()` returns the names of fields (in schema order) whose value differs from baseline, or `nil` when pristine. Use this for bulk edit to write *only* the fields the user actually changed, preventing untouched columns from being overwritten.
 
 ## Styling

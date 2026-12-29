@@ -51,7 +51,7 @@ func TestDirtyFieldsNamesEveryChangedField(t *testing.T) {
 	}
 }
 
-func TestDirtyFieldsClearsAfterMarkPristine(t *testing.T) {
+func TestDirtyFieldsClearsAfterASave(t *testing.T) {
 	f, err := form.New("parent-id", &WidgetsModel{Name: "Original", Price: 100}, &testIDGen{})
 	if err != nil {
 		t.Fatalf("unexpected error creating form: %v", err)
@@ -62,12 +62,12 @@ func TestDirtyFieldsClearsAfterMarkPristine(t *testing.T) {
 		t.Fatal("expected non-empty DirtyFields() after SetValues")
 	}
 
-	f.MarkPristine()
+	saveAndLand(t, f)
 	if f.DirtyFields() != nil {
-		t.Errorf("expected DirtyFields() to be nil after MarkPristine, got %v", f.DirtyFields())
+		t.Errorf("expected DirtyFields() to be nil after a save, got %v", f.DirtyFields())
 	}
 	if f.IsDirty() {
-		t.Error("expected IsDirty() to be false after MarkPristine")
+		t.Error("expected IsDirty() to be false after a save")
 	}
 }
 
@@ -126,8 +126,8 @@ func TestDirtyFieldsAgreesWithIsDirty(t *testing.T) {
 	checkInvariant("5. All fields reverted to baseline")
 
 	f.SetValues("Name", "NewVal")
-	f.MarkPristine()
-	checkInvariant("6. After MarkPristine")
+	saveAndLand(t, f)
+	checkInvariant("6. After a save")
 
 	if err := f.LoadValues(&WidgetsModel{Name: "Loaded", Price: 50}); err != nil {
 		t.Fatalf("unexpected error loading values: %v", err)

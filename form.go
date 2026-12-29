@@ -38,6 +38,7 @@ type Form struct {
 	locked             *dom.SignalBool                  // Whole-form read-only gate (see SetLocked)
 	focused            string                           // id Focus() last targeted (see FocusedFieldID)
 	baseline           []string                         // last loaded/reset value per input — see IsDirty
+	loads              int                              // times the form was loaded or reset: which record it holds — see StartSave
 	touched            []bool                           // fields explicitly committed by the user since last load/reset — see TouchedFields
 	showFields         []fmt.KeyValue                   // PK field names opted back in via ShowField — see New
 	hiddenPKIndices    []int                            // schema indices of PK fields New skipped — see sync.go
@@ -255,16 +256,6 @@ func (f *Form) TouchedFields() []string {
 		}
 	}
 	return names
-}
-
-// MarkPristine re-snapshots the baseline to the form's CURRENT values. A host
-// calls this right after a successful save so a later field commit, with
-// nothing further changed since that save, is not considered dirty again.
-func (f *Form) MarkPristine() {
-	for i, sig := range f.valueSignals {
-		f.baseline[i] = sig.Get()
-		f.touched[i] = false
-	}
 }
 
 // OnFieldChange registers a callback fired every time a field is committed by the
@@ -573,6 +564,7 @@ func (f *Form) reset() {
 		f.carried[k] = ""
 	}
 	f.hasCarried = false
+	f.loads++
 	// A full reset also drops any pending focus intent — a host cancelling a
 	// draft (see crudview.undoAction) must leave nothing tracked as focused.
 	f.focused = ""
