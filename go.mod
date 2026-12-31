@@ -9,8 +9,8 @@ require (
 	webtyp.com/dom v0.13.49
 	webtyp.com/filetype v0.1.5
 	webtyp.com/fmt v1.0.6
-	webtyp.com/icons v0.0.69
-	webtyp.com/image v0.1.42
+	webtyp.com/icons v0.0.71
+	webtyp.com/image v0.1.43
 	webtyp.com/input v0.2.25
 	webtyp.com/js v0.1.15
 	webtyp.com/lang v0.1.30
@@ -29,5 +29,5 @@ require (
 	webtyp.com/escape v0.1.0 // indirect
 	webtyp.com/font v0.0.8 // indirect
 	webtyp.com/json v0.5.40 // indirect
-	webtyp.com/time v0.6.10 // indirect
+	webtyp.com/time v0.7.1 // indirect
 )
