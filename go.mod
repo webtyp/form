@@ -9,13 +9,13 @@ require (
 	webtyp.com/dom v0.13.49
 	webtyp.com/filetype v0.1.5
 	webtyp.com/fmt v1.0.6
-	webtyp.com/icons v0.0.71
+	webtyp.com/icons v0.0.72
 	webtyp.com/image v0.1.43
 	webtyp.com/input v0.2.25
 	webtyp.com/js v0.1.15
 	webtyp.com/lang v0.1.30
 	webtyp.com/model v0.3.0
-	webtyp.com/svg v0.3.56
+	webtyp.com/svg v0.3.57
 	webtyp.com/widget v0.6.62
 	webtyp.com/widgetstyle v0.0.18
 )
