@@ -10,7 +10,7 @@ require (
 	webtyp.com/filetype v0.1.5
 	webtyp.com/fmt v1.0.6
 	webtyp.com/icons v0.0.69
-	webtyp.com/image v0.1.41
+	webtyp.com/image v0.1.42
 	webtyp.com/input v0.2.25
 	webtyp.com/js v0.1.15
 	webtyp.com/lang v0.1.30
@@ -21,11 +21,11 @@ require (
 )
 
 require (
-	webtyp.com/await v0.1.4 // indirect
+	webtyp.com/await v0.1.5 // indirect
 	webtyp.com/buildassets v0.0.1 // indirect
 	webtyp.com/calendar v0.1.1 // indirect
 	webtyp.com/color v0.1.27 // indirect
-	webtyp.com/context v0.0.23 // indirect
+	webtyp.com/context v0.0.25 // indirect
 	webtyp.com/escape v0.1.0 // indirect
 	webtyp.com/font v0.0.8 // indirect
 	webtyp.com/json v0.5.40 // indirect
