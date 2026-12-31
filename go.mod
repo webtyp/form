@@ -6,16 +6,16 @@ require (
 	webtyp.com/components v0.9.7
 	webtyp.com/country v0.0.10
 	webtyp.com/css v0.4.54
-	webtyp.com/dom v0.13.49
+	webtyp.com/dom v0.13.50
 	webtyp.com/filetype v0.1.5
 	webtyp.com/fmt v1.0.6
-	webtyp.com/icons v0.0.72
-	webtyp.com/image v0.1.43
+	webtyp.com/icons v0.0.74
+	webtyp.com/image v0.1.45
 	webtyp.com/input v0.2.25
 	webtyp.com/js v0.1.15
-	webtyp.com/lang v0.1.30
+	webtyp.com/lang v0.1.31
 	webtyp.com/model v0.3.0
-	webtyp.com/svg v0.3.57
+	webtyp.com/svg v0.3.59
 	webtyp.com/widget v0.6.62
 	webtyp.com/widgetstyle v0.0.18
 )
@@ -26,8 +26,8 @@ require (
 	webtyp.com/calendar v0.1.1 // indirect
 	webtyp.com/color v0.1.27 // indirect
 	webtyp.com/context v0.0.25 // indirect
-	webtyp.com/escape v0.1.0 // indirect
+	webtyp.com/escape v0.1.2 // indirect
 	webtyp.com/font v0.0.8 // indirect
 	webtyp.com/json v0.5.40 // indirect
-	webtyp.com/time v0.7.1 // indirect
+	webtyp.com/time v0.7.2 // indirect
 )
