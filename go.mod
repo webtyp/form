@@ -10,7 +10,7 @@ require (
 	webtyp.com/filetype v0.1.5
 	webtyp.com/fmt v1.0.6
 	webtyp.com/icons v0.0.74
-	webtyp.com/image v0.1.45
+	webtyp.com/image v0.1.46
 	webtyp.com/input v0.2.25
 	webtyp.com/js v0.1.15
 	webtyp.com/lang v0.1.31
